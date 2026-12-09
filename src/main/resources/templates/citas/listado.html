@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/plantilla :: head}"></head>
+
+<body class="d-flex">
+
+    <div th:replace="~{layout/plantilla :: sidebar('citas')}"></div>
+
+    <div class="main-content d-flex flex-column">
+
+        <header th:replace="~{layout/plantilla :: topbar('Taller / Solicitud de Citas de Mantenimiento')}"></header>
+
+        <main class="p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">Citas de Mantenimiento</h4>
+                    <p class="text-secondary small mb-0">Agende atención mecánica verificando disponibilidad de horario</p>
+                </div>
+            </div>
+
+            <!-- ALERTAS -->
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div th:if="${exito}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                <span th:text="${exito}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="row g-4">
+                <!-- FORMULARIO NUEVA CITA -->
+                <div class="col-lg-4">
+                    <div class="card card-kpi shadow-sm">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="fw-bold mb-0"><i class="fa-solid fa-calendar-plus text-primary me-2"></i>Solicitar Nueva Cita</h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/citas/guardar}" th:object="${cita}" method="post">
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Cliente *</label>
+                                    <select th:field="*{cliente.idCliente}" class="form-select" required>
+                                        <option value="">Seleccione un cliente...</option>
+                                        <option th:each="c : ${clientes}"
+                                                th:value="${c.idCliente}"
+                                                th:text="${c.nombre + ' (' + c.identificacion + ')'}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Bicicleta *</label>
+                                    <select th:field="*{bicicleta.idBicicleta}" class="form-select" required>
+                                        <option value="">Seleccione la bicicleta...</option>
+                                        <option th:each="b : ${bicicletas}"
+                                                th:value="${b.idBicicleta}"
+                                                th:text="${b.marca + ' ' + b.modelo + ' - Serie: ' + b.numeroSerie}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Fecha *</label>
+                                        <input type="date" th:field="*{fecha}" class="form-control" required/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Hora disponible *</label>
+                                        <select th:field="*{hora}" class="form-select" required>
+                                            <option value="">Hora...</option>
+                                            <option th:each="h : ${horarios}"
+                                                    th:value="${#temporals.format(h, 'HH:mm')}"
+                                                    th:text="${#temporals.format(h, 'hh:mm a')}"></option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Tipo de Mantenimiento *</label>
+                                    <select th:field="*{tipoServicio}" class="form-select" required>
+                                        <option value="">Seleccione servicio...</option>
+                                        <option value="Mantenimiento Preventivo General">Mantenimiento Preventivo General</option>
+                                        <option value="Ajuste de Frenos y Cambios">Ajuste de Frenos y Cambios</option>
+                                        <option value="Servicio de Suspensión">Servicio de Suspensión</option>
+                                        <option value="Tubeless y Centrado de Aros">Tubeless y Centrado de Aros</option>
+                                        <option value="Diagnóstico General">Diagnóstico General</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Observaciones</label>
+                                    <textarea th:field="*{observaciones}" class="form-control" rows="2"
+                                              placeholder="Detalles adicionales de la bicicleta..."></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fa-solid fa-check me-1"></i> Confirmar Cita
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AGENDA DE CITAS -->
+                <div class="col-lg-8">
+                    <div class="card card-kpi shadow-sm">
+                        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold mb-0">Citas Agendadas</h6>
+                            <span class="badge bg-primary-subtle text-primary" th:text="${#lists.size(citas) + ' registros'}"></span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Fecha y Hora</th>
+                                        <th>Cliente</th>
+                                        <th>Bicicleta</th>
+                                        <th>Servicio</th>
+                                        <th>Estado</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(citas)}">
+                                        <td colspan="7" class="text-center text-secondary py-4">
+                                            No hay citas de mantenimiento registradas aún.
+                                        </td>
+                                    </tr>
+                                    <tr th:each="item : ${citas}">
+                                        <td class="fw-bold text-primary" th:text="${item.codigoConfirmacion}"></td>
+                                        <td>
+                                            <div class="fw-semibold" th:text="${#temporals.format(item.fecha, 'dd/MM/yyyy')}"></div>
+                                            <small class="text-secondary" th:text="${#temporals.format(item.hora, 'hh:mm a')}"></small>
+                                        </td>
+                                        <td th:text="${item.cliente.nombre}"></td>
+                                        <td th:text="${item.bicicleta.marca + ' ' + item.bicicleta.modelo}"></td>
+                                        <td th:text="${item.tipoServicio}"></td>
+                                        <td>
+                                            <span th:if="${item.estado == 'Confirmada'}" class="badge-completada" th:text="${item.estado}"></span>
+                                            <span th:if="${item.estado == 'Cancelada'}" class="badge bg-danger-subtle text-danger rounded-pill px-3" th:text="${item.estado}"></span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a th:href="@{/citas/confirmacion/{id}(id=${item.idCita})}"
+                                               class="btn btn-sm btn-outline-primary" title="Ver comprobante">
+                                                <i class="fa-solid fa-receipt"></i>
+                                            </a>
+                                            <a th:if="${item.estado == 'Confirmada'}"
+                                               th:href="@{/citas/cancelar/{id}(id=${item.idCita})}"
+                                               class="btn btn-sm btn-outline-danger" title="Cancelar cita">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script th:replace="~{layout/plantilla :: scripts}"></script>
+</body>
+</html>

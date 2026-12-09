@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/plantilla :: head}"></head>
+
+<body class="d-flex">
+
+    <div th:replace="~{layout/plantilla :: sidebar('ordenes')}"></div>
+
+    <div class="main-content d-flex flex-column">
+
+        <header th:replace="~{layout/plantilla :: topbar('Taller / Registro de Órdenes de Trabajo')}"></header>
+
+        <main class="p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">Órdenes de Trabajo</h4>
+                    <p class="text-secondary small mb-0">Registro y seguimiento técnico de reparaciones en taller</p>
+                </div>
+            </div>
+
+            <!-- ALERTAS -->
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div th:if="${exito}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                <span th:text="${exito}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="row g-4">
+                <!-- FORMULARIO NUEVA ORDEN -->
+                <div class="col-lg-4">
+                    <div class="card card-kpi shadow-sm">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="fw-bold mb-0"><i class="fa-solid fa-file-circle-plus text-primary me-2"></i>Nueva Orden de Trabajo</h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/ordenes/guardar}" th:object="${orden}" method="post">
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Cliente *</label>
+                                    <select th:field="*{cliente.idCliente}" class="form-select" required>
+                                        <option value="">Seleccione cliente...</option>
+                                        <option th:each="c : ${clientes}"
+                                                th:value="${c.idCliente}"
+                                                th:text="${c.nombre + ' (' + c.identificacion + ')'}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Bicicleta *</label>
+                                    <select th:field="*{bicicleta.idBicicleta}" class="form-select" required>
+                                        <option value="">Seleccione bicicleta...</option>
+                                        <option th:each="b : ${bicicletas}"
+                                                th:value="${b.idBicicleta}"
+                                                th:text="${b.marca + ' ' + b.modelo + ' - Serie: ' + b.numeroSerie}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Problema Reportado *</label>
+                                    <textarea th:field="*{problemaReportado}" class="form-control" rows="3"
+                                              placeholder="Ej: Ruido en caja de centro, freno trasero esponjoso..." required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Servicios Solicitados *</label>
+                                    <textarea th:field="*{serviciosSolicitados}" class="form-control" rows="3"
+                                              placeholder="Ej: Purga de freno hidráulico, engrase de eje y ajuste de cambios..." required></textarea>
+                                </div>
+
+                                <div class="alert alert-light border small text-secondary py-2 mb-3">
+                                    <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                                    Se generará un número único y estado inicial <strong>Pendiente</strong>.
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Registrar Orden
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LISTADO DE ÓRDENES -->
+                <div class="col-lg-8">
+                    <div class="card card-kpi shadow-sm">
+                        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold mb-0">Órdenes Registradas</h6>
+                            <span class="badge bg-primary-subtle text-primary" th:text="${#lists.size(ordenes) + ' órdenes'}"></span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>N° Orden</th>
+                                        <th>Cliente / Bicicleta</th>
+                                        <th>Problema Reportado</th>
+                                        <th>Servicios Solicitados</th>
+                                        <th>Estado</th>
+                                        <th>Seguimiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(ordenes)}">
+                                        <td colspan="6" class="text-center text-secondary py-4">
+                                            No hay órdenes de trabajo registradas aún.
+                                        </td>
+                                    </tr>
+                                    <tr th:each="ot : ${ordenes}">
+                                        <td>
+                                            <div class="fw-bold text-primary" th:text="${ot.numeroOrden}"></div>
+                                            <small class="text-secondary" th:text="${#temporals.format(ot.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold" th:text="${ot.cliente.nombre}"></div>
+                                            <small class="text-secondary" th:text="${ot.bicicleta.marca + ' ' + ot.bicicleta.modelo}"></small>
+                                        </td>
+                                        <td th:text="${ot.problemaReportado}"></td>
+                                        <td th:text="${ot.serviciosSolicitados}"></td>
+                                        <td>
+                                            <span th:if="${ot.estado == 'Pendiente'}" class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3" th:text="${ot.estado}"></span>
+                                            <span th:if="${ot.estado == 'En Proceso'}" class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3" th:text="${ot.estado}"></span>
+                                            <span th:if="${ot.estado == 'Completada'}" class="badge-completada" th:text="${ot.estado}"></span>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{/ordenes/estado/{id}(id=${ot.idOrden})}" method="post" class="d-flex gap-1">
+                                                <select name="estado" class="form-select form-select-sm" style="width: 125px;">
+                                                    <option value="Pendiente" th:selected="${ot.estado == 'Pendiente'}">Pendiente</option>
+                                                    <option value="En Proceso" th:selected="${ot.estado == 'En Proceso'}">En Proceso</option>
+                                                    <option value="Completada" th:selected="${ot.estado == 'Completada'}">Completada</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Actualizar estado">
+                                                    <i class="fa-solid fa-rotate"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script th:replace="~{layout/plantilla :: scripts}"></script>
+</body>
+</html>

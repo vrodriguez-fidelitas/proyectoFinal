@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
@@ -195,27 +194,31 @@
                 </a>
             </li>
 
-            <!-- TALLER -->
+            <!-- CITAS DE MANTENIMIENTO HU-09 -->
             <li class="nav-item">
 
-                <a href="#" class="nav-link">
+                <a th:href="@{/citas/listado}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'citas'} ? 'active' : ''">
+
+                    <i class="fa-solid fa-calendar-check"></i>
+                    Citas Taller
+                </a>
+            </li>
+
+            <!-- ÓRDENES DE TRABAJO HU-10 -->
+            <li class="nav-item">
+
+                <a th:href="@{/ordenes/listado}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'ordenes'} ? 'active' : ''">
 
                     <i class="fa-solid fa-screwdriver-wrench"></i>
-                    Taller
+                    Órdenes Trabajo
                 </a>
             </li>
 
-            <!-- SERVICIOS -->
-            <li class="nav-item">
-
-                <a href="#" class="nav-link">
-
-                    <i class="fa-solid fa-wrench"></i>
-                    Servicios
-                </a>
-            </li>
-
-                       <!-- COMPRAS HU-08 -->
+            <!-- COMPRAS HU-08 -->
             <li class="nav-item">
 
                 <a th:href="@{/compras}"
@@ -227,7 +230,7 @@
                 </a>
             </li>
 
-                        <!-- PROVEEDORES HU-07 -->
+            <!-- PROVEEDORES HU-07 -->
             <li class="nav-item">
 
                 <a th:href="@{/proveedor/listado}"
