@@ -1,117 +1,564 @@
-
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
+<html lang="es"
       xmlns:th="http://www.thymeleaf.org">
+
+<!-- ==========================================
+     ENCABEZADO GENERAL
+=========================================== -->
 
 <head th:fragment="head">
 
-    <meta charset="UTF-8"/>
+    <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0"/>
+          content="width=device-width, initial-scale=1.0">
 
-    <title>
-        CyclePro - Sistema de Gestión de Bicicletas y Taller
-    </title>
+    <title>CyclePro</title>
 
     <!-- BOOTSTRAP -->
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet"/>
+          rel="stylesheet">
 
     <!-- FONT AWESOME -->
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+          rel="stylesheet">
+
+    <!-- GOOGLE FONTS -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
 
     <style>
 
-        body {
-            background-color: #f8fafc;
-            font-family: system-ui, -apple-system,
-                         "Segoe UI", Roboto, sans-serif;
+        :root {
+            --sidebar-width: 260px;
+            --sidebar-bg: #0f172a;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --background-color: #f5f7fb;
+            --text-color: #1e293b;
         }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        /* ==================================
+           MENU LATERAL
+        ================================== */
 
         .sidebar {
-            background-color: #0b1523;
-            min-height: 100vh;
-            width: 250px;
-            color: #94a3b8;
-            flex-shrink: 0;
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--sidebar-bg);
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 1030;
         }
 
-        .sidebar .nav-link {
-            color: #94a3b8;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 0.95rem;
+        .sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 10px;
+        }
+
+        .sidebar-brand {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 4px;
+            padding: 25px 20px;
+            text-decoration: none;
+            color: white;
+            border-bottom: 1px solid #263244;
+        }
+
+        .sidebar-brand:hover {
+            color: white;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .brand-name {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-subtitle {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 400;
+        }
+
+        .sidebar-menu {
+            padding: 15px 12px;
+            flex: 1;
+        }
+
+        .menu-title,
+        .nav-section {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin: 22px 10px 10px;
+        }
+
+        .sidebar .nav {
+            gap: 3px;
+        }
+
+        .sidebar .nav-link {
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .sidebar .nav-link > i {
+            width: 18px;
+            text-align: center;
+            font-size: 14px;
+            flex-shrink: 0;
         }
 
         .sidebar .nav-link:hover {
-            color: #fff;
-            background-color: #162438;
+            background-color: #1e293b;
+            color: #ffffff;
         }
 
         .sidebar .nav-link.active {
-            background-color: #2563eb;
-            color: #fff;
+            background-color: var(--primary-color);
+            color: #ffffff;
         }
 
-        .main-content {
-            flex-grow: 1;
-            min-width: 0;
+        /* ==================================
+           SUBMENU DEL TALLER
+        ================================== */
+
+        .submenu {
+            list-style: none;
+            padding-left: 13px;
+            margin: 5px 0 8px 12px;
+            border-left: 1px solid #334155;
         }
 
-        .badge-completada {
-            background-color: #ecfdf5;
-            color: #059669;
-            border: 1px solid #a7f3d0;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 500;
+        .submenu .nav-link {
+            font-size: 12px;
+            padding: 10px 9px;
+            gap: 8px;
         }
 
-        .card-kpi {
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
+        .submenu .nav-link > i {
+            font-size: 12px;
+            width: 16px;
         }
 
-        .avatar-user {
-            width: 32px;
-            height: 32px;
-            background-color: #2563eb;
+        .servicio-adicional {
+            color: #60a5fa;
+            font-size: 12px;
+            margin-left: auto;
+        }
+
+        .nav-link.active .servicio-adicional {
+            color: #ffffff;
+        }
+
+        /* ==================================
+           PIE DEL MENU LATERAL
+        ================================== */
+
+        .sidebar-footer {
+            padding: 15px;
+            border-top: 1px solid #263244;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             color: white;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: #334155;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
-            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
         }
 
-        .table thead {
-            background-color: #f8fafc;
-        }
-
-        .table th {
-            font-size: 0.85rem;
+        .user-name {
+            font-size: 12px;
             font-weight: 600;
         }
 
-        .table td {
-            font-size: 0.9rem;
+        .user-role {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* ==================================
+           CONTENIDO PRINCIPAL
+        ================================== */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            min-height: 100vh;
+            min-width: 0;
+            flex: 1;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        /* ==================================
+           BARRA SUPERIOR
+        ================================== */
+
+        .topbar {
+            background-color: #ffffff;
+            min-height: 70px;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .topbar-icon {
+            color: #64748b;
+            font-size: 17px;
+            text-decoration: none;
+        }
+
+        .topbar-icon:hover {
+            color: var(--primary-color);
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: #dbeafe;
+            color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==================================
+           TARJETAS
+        ================================== */
+
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: white;
+        }
+
+        .card-kpi {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: white;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card-kpi:hover {
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+        }
+
+        .card-header {
+            border-bottom: 1px solid #e2e8f0;
+            background-color: white;
+        }
+
+        .card-header:first-child {
+            border-radius: 10px 10px 0 0;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .kpi-icon,
+        .shortcut-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            background-color: #dbeafe;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        /* ==================================
+           BOTONES
+        ================================== */
+
+        .btn {
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
         }
 
         .btn-primary {
-            background-color: #2563eb;
-            border-color: #2563eb;
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
         }
 
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-            border-color: #1d4ed8;
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 7px 13px;
+            font-size: 12px;
+        }
+
+        .btn-acceso {
+            min-width: 125px;
+            min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==================================
+           TABLAS
+        ================================== */
+
+        .table {
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 13px 12px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 13px 12px;
+            vertical-align: middle;
+            border-color: #f1f5f9;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* ==================================
+           FORMULARIOS
+        ================================== */
+
+        .form-control,
+        .form-select {
+            border-radius: 7px;
+            border-color: #cbd5e1;
+            font-size: 13px;
+            min-height: 38px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .form-label {
+            color: #334155;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        /* ==================================
+           ESTADOS
+        ================================== */
+
+        .badge {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 7px 10px;
+            border-radius: 6px;
+        }
+
+        .estado-pendiente {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .estado-proceso {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .estado-finalizada {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .estado-entregada {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+
+        .estado-cancelada {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* ==================================
+           ALERTAS
+        ================================== */
+
+        .alert {
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .alert-danger {
+            background-color: #fee2e2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        /* ==================================
+           DISEÑO RESPONSIVO
+        ================================== */
+
+        .mobile-menu-button {
+            display: none;
+        }
+
+        @media (max-width: 992px) {
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .mobile-menu-button {
+                display: inline-flex;
+            }
+
+            .topbar {
+                padding: 12px 15px;
+            }
+
+            .topbar-user-info {
+                display: none;
+            }
+
+        }
+
+        @media (max-width: 576px) {
+
+            main.p-4 {
+                padding: 15px !important;
+            }
+
+            .card-body {
+                padding: 15px;
+            }
+
+            .topbar-actions {
+                gap: 10px;
+            }
+
         }
 
     </style>
@@ -120,70 +567,105 @@
 
 <body>
 
-    <!-- MENÚ LATERAL -->
-    <div th:fragment="sidebar(activeTab)"
-         class="sidebar d-flex flex-column p-3">
+<!-- ==========================================
+     MENU LATERAL
+=========================================== -->
 
-        <!-- LOGOTIPO -->
-        <div class="d-flex align-items-center
-                    gap-2 px-2 py-3 mb-3">
+<aside class="sidebar"
+       id="sidebar"
+       th:fragment="sidebar(activeTab)">
 
-            <i class="fa-solid fa-bicycle
-                      text-primary fs-3"></i>
+    <!-- LOGO -->
 
-            <div>
+    <a th:href="@{/}"
+       class="sidebar-brand">
 
-                <h5 class="text-white mb-0 fw-bold">
-                    CyclePro
-                </h5>
-
-                <small style="font-size: 0.75rem;">
-                    Tu ciclo, nuestra pasión
-                </small>
-
-            </div>
+        <div class="brand-icon">
+            <i class="fa-solid fa-bicycle"></i>
         </div>
 
-        <!-- OPCIONES -->
-        <ul class="nav flex-column mb-auto">
+        <div>
 
-            <!-- INICIO -->
+            <div class="brand-name">
+                CyclePro
+            </div>
+
+            <div class="brand-subtitle">
+                Sistema de Gestión
+            </div>
+
+        </div>
+
+    </a>
+
+    <nav class="sidebar-menu">
+
+        <ul class="nav flex-column">
+
+            <!-- ==================================
+                 MENU PRINCIPAL
+            ================================== -->
+
+            <li class="menu-title">
+                Principal
+            </li>
+
             <li class="nav-item">
 
                 <a th:href="@{/}"
                    class="nav-link"
-                   th:classappend="${activeTab == 'inicio'} ? 'active' : ''">
+                   th:classappend="${activeTab == 'inicio' or activeTab == 'dashboard' or activeTab == 'home'} ? 'active' : ''">
 
                     <i class="fa-solid fa-house"></i>
-                    Inicio
+
+                    <span>Inicio</span>
+
                 </a>
+
+            </li>
+
+            <!-- ==================================
+                 GESTION COMERCIAL
+            ================================== -->
+
+            <li class="menu-title">
+                Gestión Comercial
             </li>
 
             <!-- CLIENTES -->
+
             <li class="nav-item">
 
                 <a th:href="@{/cliente/listado}"
                    class="nav-link"
-                   th:classappend="${activeTab == 'clientes'} ? 'active' : ''">
+                   th:classappend="${activeTab == 'clientes' or activeTab == 'cliente'} ? 'active' : ''">
 
                     <i class="fa-solid fa-users"></i>
-                    Clientes
+
+                    <span>Clientes</span>
+
                 </a>
+
             </li>
 
-            <!-- INVENTARIO HU-04 -->
+            <!-- INVENTARIO -->
+
             <li class="nav-item">
 
                 <a th:href="@{/inventario/listado}"
                    class="nav-link"
                    th:classappend="${activeTab == 'inventario'} ? 'active' : ''">
 
-                    <i class="fa-solid fa-box-archive"></i>
-                    Inventario
+                    <i class="fa-solid fa-boxes-stacked"></i>
+
+                    <span>Inventario</span>
+
                 </a>
+
             </li>
 
-            <!-- VENTAS HU-05 -->
+            <!-- VENTAS -->
+
             <li class="nav-item">
 
                 <a th:href="@{/ventas}"
@@ -191,142 +673,367 @@
                    th:classappend="${activeTab == 'ventas'} ? 'active' : ''">
 
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Ventas
+
+                    <span>Ventas</span>
+
                 </a>
-            </li>
 
-            <!-- TALLER -->
-            <li class="nav-item">
-
-                <a href="#" class="nav-link">
-
-                    <i class="fa-solid fa-screwdriver-wrench"></i>
-                    Taller
-                </a>
-            </li>
-
-            <!-- SERVICIOS -->
-            <li class="nav-item">
-
-                <a href="#" class="nav-link">
-
-                    <i class="fa-solid fa-wrench"></i>
-                    Servicios
-                </a>
-            </li>
-
-            <!-- COMPRAS -->
-            <li class="nav-item">
-
-                <a href="#" class="nav-link">
-
-                    <i class="fa-solid fa-truck"></i>
-                    Compras
-                </a>
             </li>
 
             <!-- PROVEEDORES -->
+
             <li class="nav-item">
 
-                <a href="#" class="nav-link">
+                <a th:href="@{/proveedor/listado}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'proveedores' or activeTab == 'proveedor'} ? 'active' : ''">
 
-                    <i class="fa-solid fa-handshake"></i>
-                    Proveedores
+                    <i class="fa-solid fa-truck"></i>
+
+                    <span>Proveedores</span>
+
                 </a>
+
+            </li>
+
+            <!-- COMPRAS -->
+
+            <li class="nav-item">
+
+                <a th:href="@{/compras}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'compras'} ? 'active' : ''">
+
+                    <i class="fa-solid fa-bag-shopping"></i>
+
+                    <span>Compras</span>
+
+                </a>
+
+            </li>
+
+            <!-- ==================================
+                 TALLER Y SERVICIOS
+            ================================== -->
+
+            <li class="menu-title">
+                Taller y Servicios
+            </li>
+
+            <!-- CITAS -->
+
+            <li class="nav-item">
+
+                <a th:href="@{/citas/listado}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'citas'} ? 'active' : ''">
+
+                    <i class="fa-solid fa-calendar-check"></i>
+
+                    <span>Citas Taller</span>
+
+                </a>
+
+            </li>
+
+            <!-- GESTION DE TALLER -->
+
+            <li class="nav-item">
+
+                <a th:href="@{/taller}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'taller'} ? 'active' : ''">
+
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+
+                    <span>Gestión de Taller</span>
+
+                </a>
+
+                <!-- SUBMENU INDEPENDIENTE -->
+
+                <ul class="nav flex-column submenu">
+
+                    <!-- ORDENES DE TRABAJO -->
+
+                    <li class="nav-item">
+
+                        <a th:href="@{/ordenes/listado}"
+                           class="nav-link"
+                           th:classappend="${activeTab == 'ordenes'} ? 'active' : ''">
+
+                            <i class="fa-solid fa-clipboard-list"></i>
+
+                            <span>Órdenes de Trabajo</span>
+
+                        </a>
+
+                    </li>
+
+                    <!-- REPUESTOS Y MANO DE OBRA -->
+
+                    <li class="nav-item">
+
+                        <a th:href="@{/taller/repuestos}"
+                           class="nav-link"
+                           th:classappend="${activeTab == 'repuestos'} ? 'active' : ''">
+
+                            <i class="fa-solid fa-gears"></i>
+
+                            <span>Repuestos y Mano de Obra</span>
+
+                        </a>
+
+                    </li>
+
+                    <!-- SERVICIOS DE LAVADO -->
+
+                    <li class="nav-item">
+
+                        <a th:href="@{/taller/lavados}"
+                           class="nav-link"
+                           th:classappend="${activeTab == 'lavados'} ? 'active' : ''">
+
+                            <i class="fa-solid fa-droplet"></i>
+
+                            <span>Servicios de Lavado</span>
+
+                            <span class="servicio-adicional"
+                                  title="Servicio adicional de una OT">
+
+                                <i class="fa-solid fa-circle-plus"></i>
+
+                            </span>
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </li>
+
+            <!-- ==================================
+                 ADMINISTRACION
+            ================================== -->
+
+            <li class="menu-title">
+                Administración
+            </li>
+
+            <!-- REGISTRO DE PAGOS -->
+
+            <li class="nav-item">
+
+                <a th:href="@{/taller/pagos}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'pagos'} ? 'active' : ''">
+
+                    <i class="fa-solid fa-credit-card"></i>
+
+                    <span>Registro de Pagos</span>
+
+                </a>
+
+            </li>
+
+            <!-- HISTORIAL DE PAGOS -->
+
+            <li class="nav-item">
+
+                <a th:href="@{/taller/pagos/historial}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'historial-pagos' or activeTab == 'historialPagos' or activeTab == 'historial'} ? 'active' : ''">
+
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+
+                    <span>Historial de Pagos</span>
+
+                </a>
+
             </li>
 
             <!-- REPORTES -->
+
             <li class="nav-item">
 
-                <a href="#" class="nav-link">
+                <a th:href="@{/taller/reportes}"
+                   class="nav-link"
+                   th:classappend="${activeTab == 'reportes'} ? 'active' : ''">
 
                     <i class="fa-solid fa-chart-column"></i>
-                    Reportes
+
+                    <span>Reportes</span>
+
                 </a>
-            </li>
 
-            <!-- CONFIGURACIÓN -->
-            <li class="nav-item">
-
-                <a href="#" class="nav-link">
-
-                    <i class="fa-solid fa-gear"></i>
-                    Configuración
-                </a>
             </li>
 
         </ul>
 
-        <!-- USUARIO -->
-        <div class="pt-3 border-top border-secondary
-                    border-opacity-25
-                    d-flex align-items-center gap-2">
+    </nav>
 
-            <div class="avatar-user">
-                A
+    <!-- USUARIO -->
+
+    <div class="sidebar-footer">
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+
+                <i class="fa-solid fa-user"></i>
+
             </div>
 
-            <div class="flex-grow-1 overflow-hidden">
+            <div>
 
-                <p class="text-white small mb-0
-                          fw-bold text-truncate">
+                <div class="user-name">
                     Administrador
-                </p>
+                </div>
 
-                <small class="text-muted d-block
-                              text-truncate"
-                       style="font-size: 0.75rem;">
-                    admin@cyclepro.cr
-                </small>
+                <div class="user-role">
+                    CyclePro
+                </div>
 
             </div>
-
-            <a href="#" class="text-secondary">
-
-                <i class="fa-solid
-                          fa-arrow-right-from-bracket"></i>
-
-            </a>
 
         </div>
 
     </div>
 
-    <!-- ENCABEZADO SUPERIOR -->
-    <header th:fragment="topbar(seccion)"
-            class="bg-white border-bottom py-2 px-4
-                   d-flex justify-content-between
-                   align-items-center">
+</aside>
 
-        <span class="text-secondary small fw-medium"
-              th:text="${seccion}">
-            Panel principal
-        </span>
+<!-- ==========================================
+     BARRA SUPERIOR
+=========================================== -->
 
-        <div class="d-flex align-items-center gap-3">
+<header class="topbar"
+        th:fragment="topbar(seccion)">
 
-            <i class="fa-regular fa-bell text-secondary"></i>
+    <div class="d-flex align-items-center gap-3">
 
-            <div class="d-flex align-items-center gap-2">
+        <!-- BOTON PARA DISPOSITIVOS MOVILES -->
 
-                <div class="avatar-user">
-                    A
+        <button type="button"
+                class="btn btn-outline-secondary mobile-menu-button"
+                onclick="toggleSidebar()">
+
+            <i class="fa-solid fa-bars"></i>
+
+        </button>
+
+        <div class="topbar-title">
+
+            <i class="fa-solid fa-house text-secondary me-2"></i>
+
+            <span class="text-secondary">
+                Inicio
+            </span>
+
+            <i class="fa-solid fa-chevron-right mx-2 text-secondary"
+               style="font-size: 10px;">
+            </i>
+
+            <span th:text="${seccion}">
+                Dashboard
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="topbar-actions">
+
+        <div class="topbar-user">
+
+            <div class="topbar-avatar">
+
+                <i class="fa-solid fa-user"></i>
+
+            </div>
+
+            <div class="topbar-user-info">
+
+                <div class="fw-semibold"
+                     style="font-size: 12px;">
+
+                    Administrador
+
                 </div>
 
-                <span class="small fw-semibold">
-                    Administrador
-                </span>
+                <div class="text-secondary"
+                     style="font-size: 11px;">
+
+                    Usuario del sistema
+
+                </div>
 
             </div>
 
         </div>
 
-    </header>
+    </div>
 
-    <!-- SCRIPTS DE BOOTSTRAP -->
-    <script th:fragment="scripts"
-            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</header>
+
+<!-- ==========================================
+     SCRIPTS GENERALES
+=========================================== -->
+
+<th:block th:fragment="scripts">
+
+    <!-- BOOTSTRAP JAVASCRIPT -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
     </script>
 
+    <script>
+
+        // ABRIR Y CERRAR MENU EN DISPOSITIVOS MOVILES
+
+        function toggleSidebar() {
+
+            const sidebar = document.getElementById('sidebar');
+
+            if (sidebar) {
+                sidebar.classList.toggle('show');
+            }
+
+        }
+
+        // CERRAR MENU AL SELECCIONAR UNA OPCION
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const enlaces = document.querySelectorAll(
+                    '#sidebar .nav-link'
+            );
+
+            enlaces.forEach(function (enlace) {
+
+                enlace.addEventListener('click', function () {
+
+                    if (window.innerWidth <= 992) {
+
+                        const sidebar =
+                                document.getElementById('sidebar');
+
+                        if (sidebar) {
+                            sidebar.classList.remove('show');
+                        }
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+</th:block>
+
 </body>
+
 </html>

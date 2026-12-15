@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/plantilla :: head}"></head>
+
+<body class="d-flex">
+
+<div th:replace="~{layout/plantilla :: sidebar('historial-pagos')}"></div>
+
+<div class="main-content">
+
+    <header th:replace="~{layout/plantilla :: topbar('Administración / Historial de pagos')}">
+    </header>
+
+    <main class="p-4">
+
+        <div class="d-flex justify-content-between mb-4">
+
+            <div>
+
+                <h3 class="fw-bold">Historial de pagos</h3>
+
+                <p class="text-secondary">
+                    Consulta de todas las transacciones registradas.
+                </p>
+
+            </div>
+
+            <div>
+
+                <a th:href="@{/taller/pagos}"
+                   class="btn btn-primary">
+
+                    <i class="fa-solid fa-plus"></i>
+                    Nuevo pago
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+
+                <div class="card card-body shadow-sm">
+
+                    <small class="text-secondary">
+                        Total de pagos recibidos
+                    </small>
+
+                    <h3 class="text-success fw-bold"
+                        th:text="|₡${totalPagos}|">
+                    </h3>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="card card-body shadow-sm">
+
+                    <small class="text-secondary">
+                        Transacciones registradas
+                    </small>
+
+                    <h3 class="fw-bold"
+                        th:text="${#lists.size(pagos)}">
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-white">
+
+                <input type="text"
+                       id="buscar"
+                       class="form-control"
+                       placeholder="Buscar por referencia, fecha o método..."
+                       onkeyup="buscarPago()">
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle"
+                       id="tablaPagos">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Referencia</th>
+                            <th>Método</th>
+                            <th>Monto</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="p : ${pagos}">
+
+                            <td th:text="${p.id}"></td>
+
+                            <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')}">
+                            </td>
+
+                            <td th:text="${p.venta != null
+                                          ? 'Venta'
+                                          : (p.orden != null
+                                          ? 'Orden de trabajo'
+                                          : 'Lavado anterior')}">
+                            </td>
+
+                            <td th:text="${p.venta != null
+                                          ? 'Venta ' + p.venta.id
+                                          : (p.orden != null
+                                          ? p.orden.numeroOrden
+                                          : (p.lavado != null
+                                          ? 'Lavado ' + p.lavado.id
+                                          : 'Sin referencia'))}">
+                            </td>
+
+                            <td th:text="${p.metodo}"></td>
+
+                            <td class="text-success fw-semibold"
+                                th:text="|₡${p.monto}|">
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(pagos)}">
+
+                            <td colspan="6"
+                                class="text-center text-secondary py-4">
+
+                                No hay pagos registrados.
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    function buscarPago() {
+
+        const texto =
+                document.getElementById('buscar')
+                .value.toLowerCase();
+
+        const filas =
+                document.querySelectorAll(
+                        '#tablaPagos tbody tr'
+                );
+
+        filas.forEach(fila => {
+
+            fila.style.display =
+                    fila.textContent.toLowerCase()
+                    .includes(texto)
+                    ? ''
+                    : 'none';
+        });
+    }
+
+</script>
+
+<script th:replace="~{layout/plantilla :: scripts}"></script>
+
+</body>
+</html>

@@ -1,4 +1,3 @@
-
 package com.ciclo.domain;
 
 import jakarta.persistence.*;
@@ -32,6 +31,8 @@ public class Venta {
     )
     private List<DetalleVenta> detalles = new ArrayList<>();
 
+    public boolean pagado = false;
+
     public Long getId() {
         return id;
     }
@@ -63,5 +64,13 @@ public class Venta {
     public void agregar(DetalleVenta detalle) {
         detalle.setVenta(this);
         detalles.add(detalle);
+    }
+
+    public boolean isPagado() {
+        return pagado;
+    }
+
+    public void setPagado(boolean pagado) {
+        this.pagado = pagado;
     }
 }

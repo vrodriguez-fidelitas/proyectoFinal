@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/plantilla :: head}"></head>
+
+<body class="d-flex">
+
+<div th:replace="~{layout/plantilla :: sidebar('lavados')}"></div>
+
+<div class="main-content">
+
+    <header th:replace="~{layout/plantilla :: topbar('Taller / Servicios adicionales / Lavados')}">
+    </header>
+
+    <main class="p-4">
+
+        <div class="d-flex justify-content-between mb-4">
+
+            <div>
+
+                <h3 class="fw-bold">Servicios de lavado</h3>
+
+                <p class="text-secondary">
+                    Servicio adicional asociado a una orden de trabajo.
+                </p>
+
+            </div>
+
+            <div>
+
+                <a th:href="@{/taller}"
+                   class="btn btn-outline-primary">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Volver al taller
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div th:if="${mensaje}"
+             class="alert alert-success"
+             th:text="${mensaje}">
+        </div>
+
+        <div th:if="${error}"
+             class="alert alert-danger"
+             th:text="${error}">
+        </div>
+
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header bg-white">
+
+                <h5 class="mb-0">Registrar lavado</h5>
+
+            </div>
+
+            <div class="card-body">
+
+                <form th:action="@{/taller/lavado}"
+                      method="post">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Orden de trabajo *
+                        </label>
+
+                        <select name="idOrden"
+                                id="orden"
+                                class="form-select"
+                                onchange="mostrarOrden()"
+                                required>
+
+                            <option value="">
+                                Seleccione una orden
+                            </option>
+
+                            <option th:each="o : ${ordenes}"
+                                    th:if="${(o.estado == 'Pendiente'
+                                             or o.estado == 'En Proceso')
+                                             and !o.pagado}"
+                                    th:value="${o.idOrden}"
+                                    th:text="|${o.numeroOrden} - ${o.cliente.nombre}|"
+                                    th:attr="data-cliente=${o.cliente.nombre},
+                                             data-bicicleta=|${o.bicicleta.marca} ${o.bicicleta.modelo}|">
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">Cliente</label>
+
+                            <input id="cliente"
+                                   class="form-control"
+                                   readonly>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">Bicicleta</label>
+
+                            <input id="bicicleta"
+                                   class="form-control"
+                                   readonly>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Tipo de lavado
+                        </label>
+
+                        <select name="tipo"
+                                id="tipo"
+                                class="form-select"
+                                onchange="mostrarPrecio()">
+
+                            <option value="Básico">
+                                Básico - ₡3.000
+                            </option>
+
+                            <option value="Completo">
+                                Completo - ₡6.000
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Precio adicional a la OT
+                        </label>
+
+                        <input id="precio"
+                               class="form-control"
+                               value="₡3.000"
+                               readonly>
+
+                    </div>
+
+                    <button class="btn btn-primary">
+
+                        <i class="fa-solid fa-plus"></i>
+                        Agregar lavado a OT
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-white">
+
+                <h5 class="mb-0">Lavados registrados</h5>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>OT</th>
+                            <th>Cliente</th>
+                            <th>Bicicleta</th>
+                            <th>Tipo</th>
+                            <th>Precio</th>
+                            <th>Estado</th>
+                            <th>Pago</th>
+                            <th>Acciones</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="l : ${lavados}">
+
+                            <td th:text="${l.orden != null
+                                          ? l.orden.numeroOrden
+                                          : 'Sin OT (anterior)'}">
+                            </td>
+
+                            <td th:text="${l.cliente.nombre}"></td>
+
+                            <td th:text="|${l.bicicleta.marca} ${l.bicicleta.modelo}|">
+                            </td>
+
+                            <td th:text="${l.tipo}"></td>
+
+                            <td th:text="|₡${l.precio}|"></td>
+
+                            <td>
+
+                                <span class="badge bg-secondary"
+                                      th:text="${l.estado}">
+                                </span>
+
+                            </td>
+
+                            <td th:text="${l.estado == 'Cancelado'
+                                          ? 'No aplica'
+                                          : (l.pagado ? 'Pagado' : 'Pendiente')}">
+                            </td>
+
+                            <td>
+
+                                <form th:if="${l.orden != null
+                                              and l.orden.estado != 'Entregada'
+                                              and l.orden.estado != 'Cancelada'
+                                              and l.estado != 'Finalizado'
+                                              and l.estado != 'Cancelado'}"
+                                      th:action="@{/taller/estadoLavado}"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           th:value="${l.id}">
+
+                                    <select name="estado"
+                                            class="form-select form-select-sm mb-2">
+
+                                        <option value="Pendiente"
+                                                th:selected="${l.estado == 'Pendiente'}">
+                                            Pendiente
+                                        </option>
+
+                                        <option value="En Proceso"
+                                                th:selected="${l.estado == 'En Proceso'}">
+                                            En proceso
+                                        </option>
+
+                                        <option value="Finalizado">
+                                            Finalizado
+                                        </option>
+
+                                        <option value="Cancelado">
+                                            Cancelado
+                                        </option>
+
+                                    </select>
+
+                                    <button class="btn btn-primary btn-sm">
+                                        Actualizar
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    function mostrarOrden() {
+
+        const orden = document.getElementById('orden');
+
+        const opcion = orden.options[orden.selectedIndex];
+
+        document.getElementById('cliente').value =
+                opcion.dataset.cliente || '';
+
+        document.getElementById('bicicleta').value =
+                opcion.dataset.bicicleta || '';
+    }
+
+    function mostrarPrecio() {
+
+        const tipo =
+                document.getElementById('tipo').value;
+
+        document.getElementById('precio').value =
+                tipo === 'Completo'
+                ? '₡6.000'
+                : '₡3.000';
+    }
+
+    mostrarOrden();
+    mostrarPrecio();
+
+</script>
+
+<script th:replace="~{layout/plantilla :: scripts}"></script>
+
+</body>
+</html>

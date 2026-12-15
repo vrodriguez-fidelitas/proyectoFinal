@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/plantilla :: head}"></head>
+
+<body class="d-flex">
+
+<div th:replace="~{layout/plantilla :: sidebar('pagos')}"></div>
+
+<div class="main-content">
+
+    <header th:replace="~{layout/plantilla :: topbar('Administración / Registro de pagos')}">
+    </header>
+
+    <main class="p-4">
+
+        <div class="d-flex justify-content-between mb-4">
+
+            <div>
+
+                <h3 class="fw-bold">Registro de pagos</h3>
+
+                <p class="text-secondary">
+                    Registrar pagos de ventas y órdenes de trabajo.
+                </p>
+
+            </div>
+
+            <div>
+
+                <a th:href="@{/taller/pagos/historial}"
+                   class="btn btn-outline-primary">
+
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Historial de pagos
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div th:if="${mensaje}"
+             class="alert alert-success"
+             th:text="${mensaje}">
+        </div>
+
+        <div th:if="${error}"
+             class="alert alert-danger"
+             th:text="${error}">
+        </div>
+
+        <div class="row">
+
+            <div class="col-lg-7">
+
+                <div class="card shadow-sm">
+
+                    <div class="card-header bg-white">
+
+                        <h5 class="mb-0">Nuevo pago</h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <form th:action="@{/taller/pago}"
+                              method="post">
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Tipo de transacción
+                                </label>
+
+                                <select name="tipo"
+                                        id="tipo"
+                                        class="form-select"
+                                        onchange="filtrar()">
+
+                                    <option value="Venta">
+                                        Venta
+                                    </option>
+
+                                    <option value="Orden">
+                                        Orden de trabajo
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Referencia
+                                </label>
+
+                                <select name="id"
+                                        id="referencia"
+                                        class="form-select"
+                                        onchange="mostrarSaldo()"
+                                        required>
+
+                                    <option value="">
+                                        Seleccione una referencia
+                                    </option>
+
+                                    <option th:each="v : ${ventas}"
+                                            th:if="${!v.pagado
+                                                    and saldosVenta[v.id] > 0}"
+                                            data-tipo="Venta"
+                                            th:value="${v.id}"
+                                            th:attr="data-total=${v.total},
+                                                     data-saldo=${saldosVenta[v.id]}"
+                                            th:text="|Venta ${v.id} - Saldo ₡${saldosVenta[v.id]}|">
+                                    </option>
+
+                                    <option th:each="o : ${ordenes}"
+                                            th:if="${!o.pagado
+                                                    and o.estado != 'Cancelada'
+                                                    and saldosOrden[o.idOrden] > 0}"
+                                            data-tipo="Orden"
+                                            th:value="${o.idOrden}"
+                                            th:attr="data-total=${o.total},
+                                                     data-saldo=${saldosOrden[o.idOrden]}"
+                                            th:text="|${o.numeroOrden} - ${o.cliente.nombre} - Saldo ₡${saldosOrden[o.idOrden]}|">
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Total
+                                    </label>
+
+                                    <input id="total"
+                                           class="form-control"
+                                           readonly>
+
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+                                        Saldo pendiente
+                                    </label>
+
+                                    <input id="saldo"
+                                           class="form-control"
+                                           readonly>
+
+                                </div>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Método de pago
+                                </label>
+
+                                <select name="metodo"
+                                        class="form-select">
+
+                                    <option>Efectivo</option>
+                                    <option>Tarjeta</option>
+                                    <option>Transferencia</option>
+                                    <option>SINPE</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Monto recibido
+                                </label>
+
+                                <input name="monto"
+                                       id="monto"
+                                       type="number"
+                                       min="0.01"
+                                       step="0.01"
+                                       class="form-control"
+                                       required>
+
+                            </div>
+
+                            <button class="btn btn-success w-100">
+
+                                <i class="fa-solid fa-cash-register"></i>
+                                Registrar pago
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="card card-body shadow-sm">
+
+                    <h5>Información de pagos</h5>
+
+                    <p>Se permiten pagos parciales.</p>
+
+                    <p>
+                        La transacción se marcará como pagada
+                        cuando se complete el monto total.
+                    </p>
+
+                    <p>
+                        Los lavados se incluyen dentro del
+                        costo de la orden de trabajo.
+                    </p>
+
+                    <p class="text-secondary mb-0">
+                        No se permiten pagos superiores al saldo.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    function filtrar() {
+
+        const tipo =
+                document.getElementById('tipo').value;
+
+        const referencia =
+                document.getElementById('referencia');
+
+        for (const opcion of referencia.options) {
+
+            const ocultar = opcion.value !== ''
+                    && opcion.dataset.tipo !== tipo;
+
+            opcion.hidden = ocultar;
+            opcion.disabled = ocultar;
+        }
+
+        referencia.value = '';
+
+        mostrarSaldo();
+    }
+
+    function mostrarSaldo() {
+
+        const referencia =
+                document.getElementById('referencia');
+
+        const opcion =
+                referencia.options[referencia.selectedIndex];
+
+        const total =
+                opcion?.dataset.total || '0';
+
+        const saldo =
+                opcion?.dataset.saldo || '0';
+
+        document.getElementById('total').value =
+                '₡' + Number(total).toLocaleString('es-CR');
+
+        document.getElementById('saldo').value =
+                '₡' + Number(saldo).toLocaleString('es-CR');
+
+        const monto =
+                document.getElementById('monto');
+
+        monto.max = saldo;
+
+        monto.value = Number(saldo) > 0
+                ? saldo
+                : '';
+    }
+
+    filtrar();
+
+</script>
+
+<script th:replace="~{layout/plantilla :: scripts}"></script>
+
+</body>
+</html>

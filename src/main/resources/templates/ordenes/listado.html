@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/plantilla :: head}"></head>
+
+<body class="d-flex">
+
+    <div th:replace="~{layout/plantilla :: sidebar('ordenes')}"></div>
+
+    <div class="main-content d-flex flex-column">
+
+        <header th:replace="~{layout/plantilla :: topbar('Taller / Registro de Órdenes de Trabajo')}"></header>
+
+        <main class="p-4">
+
+            <!-- ENCABEZADO -->
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+
+                    <h4 class="fw-bold mb-1">
+                        Órdenes de Trabajo
+                    </h4>
+
+                    <p class="text-secondary small mb-0">
+                        Registro y seguimiento técnico de reparaciones en taller
+                    </p>
+
+                </div>
+
+                <a th:href="@{/taller}"
+                   class="btn btn-primary">
+
+                    <i class="fa-solid fa-screwdriver-wrench me-2"></i>
+                    Gestionar Taller
+
+                </a>
+
+            </div>
+
+            <!-- ALERTA DE ERROR -->
+
+            <div th:if="${error}"
+                 class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+
+                <i class="fa-solid fa-circle-exclamation me-2"></i>
+
+                <span th:text="${error}"></span>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+            <!-- ALERTA DE EXITO -->
+
+            <div th:if="${exito}"
+                 class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                <i class="fa-solid fa-circle-check me-2"></i>
+
+                <span th:text="${exito}"></span>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+            <div class="row g-4">
+
+                <!-- FORMULARIO NUEVA ORDEN -->
+
+                <div class="col-lg-4">
+
+                    <div class="card card-kpi shadow-sm">
+
+                        <div class="card-header bg-white py-3">
+
+                            <h6 class="fw-bold mb-0">
+
+                                <i class="fa-solid fa-file-circle-plus text-primary me-2"></i>
+                                Nueva Orden de Trabajo
+
+                            </h6>
+
+                        </div>
+
+                        <div class="card-body">
+
+                            <form th:action="@{/ordenes/guardar}"
+                                  th:object="${orden}"
+                                  method="post">
+
+                                <!-- CLIENTE -->
+
+                                <div class="mb-3">
+
+                                    <label class="form-label small fw-semibold">
+                                        Cliente *
+                                    </label>
+
+                                    <select th:field="*{cliente.idCliente}"
+                                            class="form-select"
+                                            required>
+
+                                        <option value="">
+                                            Seleccione cliente...
+                                        </option>
+
+                                        <option th:each="c : ${clientes}"
+                                                th:value="${c.idCliente}"
+                                                th:text="${c.nombre + ' (' + c.identificacion + ')'}">
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <!-- BICICLETA -->
+
+                                <div class="mb-3">
+
+                                    <label class="form-label small fw-semibold">
+                                        Bicicleta *
+                                    </label>
+
+                                    <select th:field="*{bicicleta.idBicicleta}"
+                                            class="form-select"
+                                            required>
+
+                                        <option value="">
+                                            Seleccione bicicleta...
+                                        </option>
+
+                                        <option th:each="b : ${bicicletas}"
+                                                th:value="${b.idBicicleta}"
+                                                th:text="${b.marca + ' ' + b.modelo + ' - Serie: ' + b.numeroSerie}">
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <!-- PROBLEMA REPORTADO -->
+
+                                <div class="mb-3">
+
+                                    <label class="form-label small fw-semibold">
+                                        Problema Reportado *
+                                    </label>
+
+                                    <textarea th:field="*{problemaReportado}"
+                                              class="form-control"
+                                              rows="3"
+                                              maxlength="500"
+                                              placeholder="Ej: Problemas con los frenos o solicitud de lavado..."
+                                              required>
+                                    </textarea>
+
+                                </div>
+
+                                <!-- SERVICIOS SOLICITADOS -->
+
+                                <div class="mb-3">
+
+                                    <label class="form-label small fw-semibold">
+                                        Servicios Solicitados *
+                                    </label>
+
+                                    <textarea th:field="*{serviciosSolicitados}"
+                                              class="form-control"
+                                              rows="3"
+                                              maxlength="500"
+                                              placeholder="Ej: Mantenimiento general, cambio de repuestos o lavado..."
+                                              required>
+                                    </textarea>
+
+                                </div>
+
+                                <!-- INFORMACION DE LA ORDEN -->
+
+                                <div class="alert alert-light border small text-secondary py-2 mb-3">
+
+                                    <i class="fa-solid fa-circle-info text-primary me-1"></i>
+
+                                    Se generará un número único y estado inicial
+                                    <strong>Pendiente</strong>.
+
+                                </div>
+
+                                <div class="alert alert-info small">
+
+                                    <i class="fa-solid fa-droplet me-1"></i>
+
+                                    Los servicios de lavado se pueden agregar
+                                    posteriormente desde Gestión de Taller.
+
+                                </div>
+
+                                <!-- BOTON REGISTRAR -->
+
+                                <button type="submit"
+                                        class="btn btn-primary w-100">
+
+                                    <i class="fa-solid fa-floppy-disk me-1"></i>
+                                    Registrar Orden
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- LISTADO DE ORDENES -->
+
+                <div class="col-lg-8">
+
+                    <div class="card card-kpi shadow-sm">
+
+                        <div class="card-header bg-white py-3">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                <h6 class="fw-bold mb-0">
+                                    Órdenes Registradas
+                                </h6>
+
+                                <span class="badge bg-primary-subtle text-primary"
+                                      th:text="${#lists.size(ordenes) + ' órdenes'}">
+                                </span>
+
+                            </div>
+
+                            <!-- BUSQUEDA Y FILTROS -->
+
+                            <div class="row g-2">
+
+                                <div class="col-md-7">
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white">
+
+                                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+
+                                        </span>
+
+                                        <input type="text"
+                                               id="buscarOrden"
+                                               class="form-control"
+                                               placeholder="Buscar orden, cliente o bicicleta..."
+                                               oninput="filtrarOrdenes()">
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-5">
+
+                                    <select id="filtroEstado"
+                                            class="form-select"
+                                            onchange="filtrarOrdenes()">
+
+                                        <option value="">
+                                            Todos los estados
+                                        </option>
+
+                                        <option value="Pendiente">
+                                            Pendiente
+                                        </option>
+
+                                        <option value="En Proceso">
+                                            En Proceso
+                                        </option>
+
+                                        <option value="Finalizada">
+                                            Finalizada
+                                        </option>
+
+                                        <option value="Entregada">
+                                            Entregada
+                                        </option>
+
+                                        <option value="Cancelada">
+                                            Cancelada
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- TABLA DE ORDENES -->
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle mb-0"
+                                   id="tablaOrdenes">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>N° Orden</th>
+                                        <th>Cliente / Bicicleta</th>
+                                        <th>Problema</th>
+                                        <th>Servicios</th>
+                                        <th>Estado</th>
+                                        <th>Total</th>
+                                        <th>Pago</th>
+                                        <th>Acciones</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    <!-- SIN REGISTROS -->
+
+                                    <tr th:if="${#lists.isEmpty(ordenes)}">
+
+                                        <td colspan="8"
+                                            class="text-center text-secondary py-4">
+
+                                            <i class="fa-solid fa-clipboard-list fa-2x mb-2"></i>
+
+                                            <p class="mb-0">
+                                                No hay órdenes de trabajo registradas.
+                                            </p>
+
+                                        </td>
+
+                                    </tr>
+
+                                    <!-- RECORRER ORDENES -->
+
+                                    <tr th:each="ot : ${ordenes}"
+                                        class="fila-orden"
+                                        th:attr="data-estado=${ot.estado == 'Completada' ? 'Finalizada' : ot.estado}">
+
+                                        <!-- NUMERO DE ORDEN -->
+
+                                        <td>
+
+                                            <div class="fw-bold text-primary"
+                                                 th:text="${ot.numeroOrden}">
+                                            </div>
+
+                                            <small class="text-secondary"
+                                                   th:text="${ot.fechaRegistro != null ? #temporals.format(ot.fechaRegistro, 'dd/MM/yyyy HH:mm') : '-'}">
+                                            </small>
+
+                                        </td>
+
+                                        <!-- CLIENTE Y BICICLETA -->
+
+                                        <td>
+
+                                            <div class="fw-semibold"
+                                                 th:text="${ot.cliente.nombre}">
+                                            </div>
+
+                                            <small class="text-secondary"
+                                                   th:text="${ot.bicicleta.marca + ' ' + ot.bicicleta.modelo}">
+                                            </small>
+
+                                        </td>
+
+                                        <!-- PROBLEMA -->
+
+                                        <td th:text="${ot.problemaReportado}">
+                                        </td>
+
+                                        <!-- SERVICIOS -->
+
+                                        <td th:text="${ot.serviciosSolicitados}">
+                                        </td>
+
+                                        <!-- ESTADOS DE LA ORDEN -->
+
+                                        <td>
+
+                                            <!-- PENDIENTE -->
+
+                                            <span th:if="${ot.estado == 'Pendiente'}"
+                                                  class="badge bg-warning-subtle text-warning-emphasis border rounded-pill">
+
+                                                <i class="fa-solid fa-clock me-1"></i>
+                                                Pendiente
+
+                                            </span>
+
+                                            <!-- EN PROCESO -->
+
+                                            <span th:if="${ot.estado == 'En Proceso'}"
+                                                  class="badge bg-info-subtle text-info-emphasis border rounded-pill">
+
+                                                <i class="fa-solid fa-screwdriver-wrench me-1"></i>
+                                                En Proceso
+
+                                            </span>
+
+                                            <!-- FINALIZADA -->
+
+                                            <span th:if="${ot.estado == 'Finalizada' or ot.estado == 'Completada'}"
+                                                  class="badge bg-success-subtle text-success border rounded-pill">
+
+                                                <i class="fa-solid fa-circle-check me-1"></i>
+                                                Finalizada
+
+                                            </span>
+
+                                            <!-- ENTREGADA -->
+
+                                            <span th:if="${ot.estado == 'Entregada'}"
+                                                  class="badge bg-secondary rounded-pill">
+
+                                                <i class="fa-solid fa-box me-1"></i>
+                                                Entregada
+
+                                            </span>
+
+                                            <!-- CANCELADA -->
+
+                                            <span th:if="${ot.estado == 'Cancelada'}"
+                                                  class="badge bg-danger rounded-pill">
+
+                                                <i class="fa-solid fa-ban me-1"></i>
+                                                Cancelada
+
+                                            </span>
+
+                                        </td>
+
+                                        <!-- COSTO TOTAL -->
+
+                                        <td>
+
+                                            <span class="fw-bold"
+                                                  th:text="${'₡' + #numbers.formatDecimal(ot.total != null ? ot.total : 0, 1, 'POINT', 2, 'COMMA')}">
+                                            </span>
+
+                                        </td>
+
+                                        <!-- ESTADO DE PAGO -->
+
+                                        <td>
+
+                                            <span th:if="${ot.estado == 'Cancelada'}"
+                                                  class="badge bg-secondary">
+
+                                                No aplica
+
+                                            </span>
+
+                                            <span th:if="${ot.pagado and ot.estado != 'Cancelada'}"
+                                                  class="badge bg-success">
+
+                                                <i class="fa-solid fa-check me-1"></i>
+                                                Pagado
+
+                                            </span>
+
+                                            <span th:if="${!ot.pagado and ot.estado != 'Cancelada'}"
+                                                  class="badge bg-warning text-dark">
+
+                                                Pendiente
+
+                                            </span>
+
+                                        </td>
+
+                                        <!-- ACCIONES -->
+
+                                        <td style="min-width: 180px;">
+
+                                            <!-- ACTUALIZAR ESTADO -->
+
+                                            <form th:if="${ot.estado != 'Entregada' and ot.estado != 'Cancelada'}"
+                                                  th:action="@{/ordenes/estado/{idOrden}(idOrden=${ot.idOrden})}"
+                                                  method="post"
+                                                  class="d-flex gap-1 mb-2">
+
+                                                <select name="estado"
+                                                        class="form-select form-select-sm"
+                                                        required>
+
+                                                    <option value="Pendiente"
+                                                            th:selected="${ot.estado == 'Pendiente'}">
+
+                                                        Pendiente
+
+                                                    </option>
+
+                                                    <option value="En Proceso"
+                                                            th:selected="${ot.estado == 'En Proceso'}">
+
+                                                        En Proceso
+
+                                                    </option>
+
+                                                    <option value="Finalizada"
+                                                            th:selected="${ot.estado == 'Finalizada' or ot.estado == 'Completada'}">
+
+                                                        Finalizada
+
+                                                    </option>
+
+                                                    <option value="Entregada"
+                                                            th:selected="${ot.estado == 'Entregada'}">
+
+                                                        Entregada
+
+                                                    </option>
+
+                                                </select>
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-primary"
+                                                        title="Actualizar estado">
+
+                                                    <i class="fa-solid fa-rotate"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                            <!-- VER DETALLE -->
+
+                                            <a th:href="@{/taller/repuestos} + '#orden-' + ${ot.idOrden}"
+                                               accesskey=""class="btn btn-primary btn-sm w-100 mb-2">
+
+                                                <i class="fa-solid fa-eye me-1"></i>
+
+                                                   Ver detalle
+
+</a>
+
+                                            <!-- CANCELAR ORDEN -->
+
+                                            <form th:if="${(ot.estado == 'Pendiente' or ot.estado == 'En Proceso') and !ot.pagado}"
+                                                  th:action="@{/ordenes/estado/{idOrden}(idOrden=${ot.idOrden})}"
+                                                  method="post"
+                                                  class="mb-2"
+                                                  onsubmit="return confirmarCancelacion();">
+
+                                                <input type="hidden"
+                                                       name="estado"
+                                                       value="Cancelada">
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm w-100">
+
+                                                    <i class="fa-solid fa-ban me-1"></i>
+                                                    Cancelar OT
+
+                                                </button>
+
+                                            </form>
+
+                                            <!-- ORDEN ENTREGADA -->
+
+                                            <div th:if="${ot.estado == 'Entregada'}"
+                                                 class="small text-secondary text-center">
+
+                                                <i class="fa-solid fa-lock me-1"></i>
+                                                Orden cerrada
+
+                                            </div>
+
+                                            <!-- ORDEN CANCELADA -->
+
+                                            <div th:if="${ot.estado == 'Cancelada'}"
+                                                 class="small text-danger text-center">
+
+                                                <i class="fa-solid fa-lock me-1"></i>
+                                                Orden cancelada
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                    <!-- SIN RESULTADOS DE BUSQUEDA -->
+
+                                    <tr id="sinResultados"
+                                        style="display: none;">
+
+                                        <td colspan="8"
+                                            class="text-center text-secondary py-4">
+
+                                            No se encontraron órdenes con los filtros seleccionados.
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LEYENDA DE ESTADOS -->
+
+                    <div class="card card-kpi shadow-sm mt-3">
+
+                        <div class="card-body">
+
+                            <h6 class="fw-bold mb-3">
+                                Estados de las órdenes
+                            </h6>
+
+                            <div class="row g-2 small">
+
+                                <div class="col-md-6">
+
+                                    <span class="badge bg-warning text-dark">
+                                        Pendiente
+                                    </span>
+
+                                    Orden registrada sin iniciar.
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <span class="badge bg-info text-dark">
+                                        En Proceso
+                                    </span>
+
+                                    Trabajo en ejecución.
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <span class="badge bg-success">
+                                        Finalizada
+                                    </span>
+
+                                    Servicios completados.
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <span class="badge bg-secondary">
+                                        Entregada
+                                    </span>
+
+                                    Bicicleta entregada al cliente.
+
+                                </div>
+
+                                <div class="col-md-12">
+
+                                    <span class="badge bg-danger">
+                                        Cancelada
+                                    </span>
+
+                                    Orden anulada y conservada en el historial.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- FUNCIONES JAVASCRIPT -->
+
+    <script>
+
+        function confirmarCancelacion() {
+
+            return confirm(
+                '¿Está seguro de cancelar esta orden de trabajo?\n\n' +
+                'Los repuestos asociados serán devueltos al inventario.\n' +
+                'Los lavados pendientes serán cancelados.\n\n' +
+                'Esta acción no se puede revertir.'
+            );
+
+        }
+
+        function filtrarOrdenes() {
+
+            const busqueda = document
+                    .getElementById('buscarOrden')
+                    .value
+                    .toLowerCase()
+                    .trim();
+
+            const estado = document
+                    .getElementById('filtroEstado')
+                    .value;
+
+            const filas = document.querySelectorAll(
+                    '#tablaOrdenes tbody .fila-orden'
+            );
+
+            let visibles = 0;
+
+            filas.forEach(function (fila) {
+
+                const texto = fila.textContent
+                        .toLowerCase();
+
+                const estadoFila = fila.dataset.estado;
+
+                const coincideTexto =
+                        texto.includes(busqueda);
+
+                const coincideEstado =
+                        estado === '' ||
+                        estadoFila === estado;
+
+                const mostrar =
+                        coincideTexto && coincideEstado;
+
+                fila.style.display =
+                        mostrar ? '' : 'none';
+
+                if (mostrar) {
+                    visibles++;
+                }
+
+            });
+
+            document.getElementById('sinResultados')
+                    .style.display =
+                    visibles === 0 && filas.length > 0
+                    ? ''
+                    : 'none';
+
+        }
+
+    </script>
+
+    <script th:replace="~{layout/plantilla :: scripts}"></script>
+
+</body>
+
+</html>

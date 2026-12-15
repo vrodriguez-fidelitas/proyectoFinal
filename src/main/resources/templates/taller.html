@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/plantilla :: head}"></head>
+
+<body class="d-flex">
+
+<div th:replace="~{layout/plantilla :: sidebar('taller')}"></div>
+
+<div class="main-content d-flex flex-column">
+
+    <header th:replace="~{layout/plantilla :: topbar('Gestión de Taller')}"></header>
+
+    <main class="p-4">
+
+        <div class="mb-4">
+            <h4 class="fw-bold mb-1">Gestión de Taller</h4>
+            <p class="text-secondary small">
+                Administración y seguimiento de órdenes de trabajo.
+            </p>
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="card card-kpi shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-secondary">Total de órdenes</p>
+                        <h3 class="fw-bold" th:text="${totalOrdenes}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-kpi shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-secondary">Órdenes pendientes</p>
+                        <h3 class="fw-bold text-warning"
+                            th:text="${pendientes}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-kpi shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-secondary">Órdenes en proceso</p>
+                        <h3 class="fw-bold text-primary"
+                            th:text="${enProceso}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-kpi shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-secondary">Órdenes finalizadas</p>
+                        <h3 class="fw-bold text-success"
+                            th:text="${finalizadas}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-kpi shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-secondary">Órdenes entregadas</p>
+                        <h3 class="fw-bold text-secondary"
+                            th:text="${entregadas}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-kpi shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-secondary">Órdenes canceladas</p>
+                        <h3 class="fw-bold text-danger"
+                            th:text="${canceladas}">0</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <h5 class="fw-bold mb-3">Administración del Taller</h5>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+                <div class="card card-kpi shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h6 class="fw-bold">
+                            <i class="fa-solid fa-clipboard-list text-primary me-2"></i>
+                            Órdenes de Trabajo
+                        </h6>
+
+                        <p class="text-secondary small">
+                            Registrar, actualizar y cancelar órdenes.
+                        </p>
+
+                        <a th:href="@{/ordenes/listado}"
+                           class="btn btn-primary btn-sm">
+                            Gestionar Órdenes
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card card-kpi shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h6 class="fw-bold">
+                            <i class="fa-solid fa-gears text-primary me-2"></i>
+                            Repuestos y Mano de Obra
+                        </h6>
+
+                        <p class="text-secondary small">
+                            Administrar repuestos, inventario y costos.
+                        </p>
+
+                        <a th:href="@{/taller/repuestos}"
+                           class="btn btn-primary btn-sm">
+                            Gestionar Repuestos
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-circle-plus text-primary me-2"></i>
+            Servicios Adicionales
+        </h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="card card-kpi shadow-sm">
+                    <div class="card-body">
+
+                        <h6 class="fw-bold">
+                            <i class="fa-solid fa-droplet text-primary me-2"></i>
+                            Servicios de Lavado
+                        </h6>
+
+                        <p class="text-secondary small">
+                            Lavados asociados a órdenes de trabajo.
+                        </p>
+
+                        <a th:href="@{/taller/lavados}"
+                           class="btn btn-primary btn-sm">
+                            Gestionar Lavados
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:replace="~{layout/plantilla :: scripts}"></script>
+
+</body>
+</html>
